@@ -1,0 +1,51 @@
+USE financesmart;
+
+-- Usuários
+INSERT INTO USUARIO (id_usuario, nome, email, senha_hash, data_cadastro) VALUES
+(1, 'Diego Ramos', 'diego@example.com', 'hash_senha_diego', '2025-01-10'),
+(2, 'Ana Souza',   'ana@example.com',   'hash_senha_ana',   '2025-02-05');
+
+-- Tipos de transação
+INSERT INTO TIPO_TRANSACAO (id_tipo_transacao, nome_tipo) VALUES
+(1, 'Receita'),
+(2, 'Despesa');
+
+-- Categorias de Diego
+INSERT INTO CATEGORIA (id_categoria, id_usuario, nome_categoria, tipo_categoria, descricao) VALUES
+(1, 1, 'Salário',      'Receita', 'Recebimentos mensais da empresa'),
+(2, 1, 'Alimentação',  'Despesa', 'Gastos com mercado e restaurantes'),
+(3, 1, 'Transporte',   'Despesa', 'Combustível, Uber, ônibus'),
+(4, 1, 'Lazer',        'Despesa', 'Cinema, assinaturas, passeios');
+
+-- Categorias de Ana
+INSERT INTO CATEGORIA (id_categoria, id_usuario, nome_categoria, tipo_categoria, descricao) VALUES
+(5, 2, 'Salário',     'Receita', 'Salário fixo'),
+(6, 2, 'Moradia',     'Despesa', 'Aluguel e contas da casa');
+
+-- Contas de Diego
+INSERT INTO CONTA_FINANCEIRA (id_conta, id_usuario, nome_conta, tipo_conta, instituicao, limite_credito, data_criacao) VALUES
+(1, 1, 'Carteira',           'Carteira',        NULL,          NULL,        '2025-01-01'),
+(2, 1, 'Conta Corrente Itaú','Conta Corrente',  'Itaú',        NULL,        '2025-01-01'),
+(3, 1, 'Cartão Nubank',      'Cartão Crédito', 'Nubank',      6000.00,     '2025-01-01');
+
+-- Contas de Ana
+INSERT INTO CONTA_FINANCEIRA (id_conta, id_usuario, nome_conta, tipo_conta, instituicao, limite_credito, data_criacao) VALUES
+(4, 2, 'Conta Bradesco', 'Conta Corrente', 'Bradesco', NULL, '2025-02-01');
+
+-- Metas financeiras de Diego
+INSERT INTO META_FINANCEIRA (id_meta, id_usuario, nome_meta, tipo_meta, valor_objetivo, data_inicio, data_fim, id_categoria_alvo) VALUES
+(1, 1, 'Reserva de Emergência', 'Economia', 5000.00, '2025-01-01', '2025-12-31', NULL),
+(2, 1, 'Reduzir gastos com alimentação', 'Limite de gasto', 800.00, '2025-01-01', '2025-06-30', 2);
+
+-- Transações de Diego
+INSERT INTO TRANSACAO (id_transacao, id_conta, id_categoria, id_tipo_transacao, data_transacao, valor, descricao, status) VALUES
+(1, 2, 1, 1, '2025-02-01',  8000.00, 'Salário CLT fevereiro', 'Confirmada'),
+(2, 3, 2, 2, '2025-02-02',   120.50, 'Almoço com amigos',     'Confirmada'),
+(3, 2, 2, 2, '2025-02-03',   350.00, 'Compras de mercado',    'Confirmada'),
+(4, 1, 3, 2, '2025-02-05',    90.00, 'Gasolina',              'Confirmada'),
+(5, 3, 4, 2, '2025-02-08',    45.90, 'Assinatura de streaming','Pendente');
+
+-- Transações de Ana
+INSERT INTO TRANSACAO (id_transacao, id_conta, id_categoria, id_tipo_transacao, data_transacao, valor, descricao, status) VALUES
+(6, 4, 5, 1, '2025-02-07',  5500.00, 'Salário fevereiro', 'Confirmada'),
+(7, 4, 6, 2, '2025-02-08',  1600.00, 'Pagamento do aluguel', 'Confirmada');

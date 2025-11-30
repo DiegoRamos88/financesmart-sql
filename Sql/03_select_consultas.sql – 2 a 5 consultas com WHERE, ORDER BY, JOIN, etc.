@@ -1,0 +1,75 @@
+USE financesmart;
+
+-- 1) Listar todas as transações de Diego, com nome da conta, categoria e tipo
+SELECT
+    u.nome              AS usuario,
+    t.id_transacao,
+    t.data_transacao,
+    t.valor,
+    t.status,
+    c.nome_conta,
+    cat.nome_categoria,
+    tt.nome_tipo
+FROM TRANSACAO t
+JOIN CONTA_FINANCEIRA c   ON t.id_conta = c.id_conta
+JOIN USUARIO u            ON c.id_usuario = u.id_usuario
+JOIN CATEGORIA cat        ON t.id_categoria = cat.id_categoria
+JOIN TIPO_TRANSACAO tt    ON t.id_tipo_transacao = tt.id_tipo_transacao
+WHERE u.id_usuario = 1
+ORDER BY t.data_transacao;
+
+-- 2) Total gasto por categoria de Diego no mês de fevereiro/2025
+SELECT
+    cat.nome_categoria,
+    SUM(t.valor) AS total_gasto
+FROM TRANSACAO t
+JOIN CONTA_FINANCEIRA c ON t.id_conta = c.id_conta
+JOIN CATEGORIA cat      ON t.id_categoria = cat.id_categoria
+WHERE c.id_usuario = 1
+  AND t.id_tipo_transacao = 2 -- Despesa
+  AND t.data_transacao BETWEEN '2025-02-01' AND '2025-02-28'
+GROUP BY cat.nome_categoria
+ORDER BY total_gasto DESC;
+
+-- 3) Top 3 maiores despesas de Diego (valor desc)
+SELECT
+    t.id_transacao,
+    t.data_transacao,
+    t.valor,
+    cat.nome_categoria,
+    c.nome_conta
+FROM TRANSACAO t
+JOIN CONTA_FINANCEIRA c ON t.id_conta = c.id_conta
+JOIN CATEGORIA cat      ON t.id_categoria = cat.id_categoria
+WHERE c.id_usuario = 1
+  AND t.id_tipo_transacao = 2
+ORDER BY t.valor DESC
+LIMIT 3;
+
+-- 4) Consultar metas de Diego e o valor objetivo
+SELECT
+    m.id_meta,
+    m.nome_meta,
+    m.tipo_meta,
+    m.valor_objetivo,
+    m.data_inicio,
+    m.data_fim,
+    cat.nome_categoria AS categoria_alvo
+FROM META_FINANCEIRA m
+LEFT JOIN CATEGORIA cat
+       ON m.id_categoria_alvo = cat.id_categoria
+WHERE m.id_usuario = 1;
+
+-- 5) Consultar transações pendentes (qualquer usuário)
+SELECT
+    t.id_transacao,
+    u.nome AS usuario,
+    t.data_transacao,
+    t.valor,
+    t.descricao,
+    t.status
+FROM TRANSACAO t
+JOIN CONTA_FINANCEIRA c ON t.id_conta = c.id_conta
+JOIN USUARIO u          ON c.id_usuario = u.id_usuario
+WHERE t.status = 'Pendente'
+ORDER BY t.data_transacao;

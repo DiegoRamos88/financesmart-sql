@@ -1,0 +1,40 @@
+USE financesmart;
+
+-- =====================
+-- UPDATES
+-- =====================
+
+-- 1) Atualizar o status de uma transação pendente para confirmada
+UPDATE TRANSACAO
+SET status = 'Confirmada'
+WHERE id_transacao = 5;
+
+-- 2) Ajustar o limite de crédito do cartão Nubank de Diego
+UPDATE CONTA_FINANCEIRA
+SET limite_credito = 7000.00
+WHERE id_conta = 3;
+
+-- 3) Atualizar a meta de gastos com alimentação de Diego
+UPDATE META_FINANCEIRA
+SET valor_objetivo = 750.00
+WHERE id_meta = 2;
+
+-- =====================
+-- DELETES
+-- =====================
+
+-- 1) Excluir uma transação específica de teste (ex.: id 4 - gasolina)
+DELETE FROM TRANSACAO
+WHERE id_transacao = 4;
+
+-- 2) Excluir uma meta que foi cancelada (ex.: meta 2)
+DELETE FROM META_FINANCEIRA
+WHERE id_meta = 2;
+
+-- 3) Excluir uma categoria que não está sendo usada por nenhuma transação
+-- (exemplo genérico: se existir categoria sem transações)
+DELETE FROM CATEGORIA
+WHERE id_categoria = 6
+  AND id_categoria NOT IN (
+      SELECT DISTINCT id_categoria FROM TRANSACAO
+  );

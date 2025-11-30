@@ -1,0 +1,80 @@
+-- Cria o banco de dados
+CREATE DATABASE IF NOT EXISTS financesmart
+  DEFAULT CHARACTER SET utf8mb4
+  DEFAULT COLLATE utf8mb4_unicode_ci;
+
+USE financesmart;
+
+-- Tabela USUARIO
+CREATE TABLE IF NOT EXISTS USUARIO (
+    id_usuario      INT AUTO_INCREMENT PRIMARY KEY,
+    nome            VARCHAR(100) NOT NULL,
+    email           VARCHAR(120) NOT NULL UNIQUE,
+    senha_hash      VARCHAR(255) NOT NULL,
+    data_cadastro   DATE NOT NULL
+);
+
+-- Tabela CONTA_FINANCEIRA
+CREATE TABLE IF NOT EXISTS CONTA_FINANCEIRA (
+    id_conta        INT AUTO_INCREMENT PRIMARY KEY,
+    id_usuario      INT NOT NULL,
+    nome_conta      VARCHAR(80) NOT NULL,
+    tipo_conta      VARCHAR(40) NOT NULL,
+    instituicao     VARCHAR(60),
+    limite_credito  DECIMAL(10,2),
+    data_criacao    DATE NOT NULL,
+    CONSTRAINT fk_conta_usuario
+        FOREIGN KEY (id_usuario) REFERENCES USUARIO(id_usuario)
+);
+
+-- Tabela CATEGORIA
+CREATE TABLE IF NOT EXISTS CATEGORIA (
+    id_categoria    INT AUTO_INCREMENT PRIMARY KEY,
+    id_usuario      INT NOT NULL,
+    nome_categoria  VARCHAR(80) NOT NULL,
+    tipo_categoria  VARCHAR(20) NOT NULL, -- 'Receita' ou 'Despesa'
+    descricao       TEXT,
+    CONSTRAINT fk_categoria_usuario
+        FOREIGN KEY (id_usuario) REFERENCES USUARIO(id_usuario)
+);
+
+-- Tabela TIPO_TRANSACAO
+CREATE TABLE IF NOT EXISTS TIPO_TRANSACAO (
+    id_tipo_transacao INT AUTO_INCREMENT PRIMARY KEY,
+    nome_tipo         VARCHAR(30) NOT NULL UNIQUE -- 'Receita', 'Despesa', etc.
+);
+
+-- Tabela META_FINANCEIRA
+CREATE TABLE IF NOT EXISTS META_FINANCEIRA (
+    id_meta           INT AUTO_INCREMENT PRIMARY KEY,
+    id_usuario        INT NOT NULL,
+    nome_meta         VARCHAR(120) NOT NULL,
+    tipo_meta         VARCHAR(40) NOT NULL,
+    valor_objetivo    DECIMAL(10,2) NOT NULL,
+    data_inicio       DATE NOT NULL,
+    data_fim          DATE,
+    id_categoria_alvo INT,
+    CONSTRAINT fk_meta_usuario
+        FOREIGN KEY (id_usuario) REFERENCES USUARIO(id_usuario),
+    CONSTRAINT fk_meta_categoria
+        FOREIGN KEY (id_categoria_alvo) REFERENCES CATEGORIA(id_categoria)
+);
+
+-- Tabela TRANSACAO
+CREATE TABLE IF NOT EXISTS TRANSACAO (
+    id_transacao      INT AUTO_INCREMENT PRIMARY KEY,
+    id_conta          INT NOT NULL,
+    id_categoria      INT NOT NULL,
+    id_tipo_transacao INT NOT NULL,
+    data_transacao    DATE NOT NULL,
+    valor             DECIMAL(10,2) NOT NULL,
+    descricao         TEXT,
+    data_registro     TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    status            VARCHAR(20) NOT NULL DEFAULT 'Confirmada',
+    CONSTRAINT fk_transacao_conta
+        FOREIGN KEY (id_conta) REFERENCES CONTA_FINANCEIRA(id_conta),
+    CONSTRAINT fk_transacao_categoria
+        FOREIGN KEY (id_categoria) REFERENCES CATEGORIA(id_categoria),
+    CONSTRAINT fk_transacao_tipo
+        FOREIGN KEY (id_tipo_transacao) REFERENCES TIPO_TRANSACAO(id_tipo_transacao)
+);
